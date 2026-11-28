@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课伴 · 课程学习助手</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="logo">课伴</span>
+        <span class="slogan">陪你规划每一门课</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabbar">
+    <button class="tab active" data-page="overview" type="button">学习概览</button>
+    <button class="tab" data-page="tasks" type="button">课程任务</button>
+    <button class="tab" data-page="review" type="button">复习计划</button>
+    <button class="tab" data-page="exams" type="button">考试管理</button>
+    <button class="tab" data-page="aiplan" type="button">学习计划</button>
+  </nav>
+
+  <main class="main">
+    <!-- 学习概览 -->
+    <section id="page-overview" class="page active">
+      <div class="stat-grid" id="overview-stats"></div>
+      <div class="card">
+        <h2>近期需要完成的任务</h2>
+        <div id="overview-upcoming" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>复习计划</h2>
+        <div id="overview-plans" class="list"></div>
+      </div>
+      <div class="card">
+        <h2>最近的考试</h2>
+        <div id="overview-exams" class="list"></div>
+      </div>
+    </section>
+
+    <!-- 课程任务 -->
+    <section id="page-tasks" class="page">
+      <div class="page-head">
+        <h1>课程任务</h1>
+        <button class="btn primary" id="btn-add-task" type="button">+ 新增任务</button>
+      </div>
+      <div class="filter-bar" id="task-filter">
+        <button class="chip active" data-filter="all" type="button">全部</button>
+        <button class="chip" data-filter="pending" type="button">未完成</button>
+        <button class="chip" data-filter="completed" type="button">已完成</button>
+        <button class="chip" data-filter="overdue" type="button">已逾期</button>
+        <select id="course-filter" class="course-select" aria-label="按课程筛选" title="按课程筛选">
+          <option value="all">全部课程</option>
+        </select>
+      </div>
+      <div id="task-list" class="list"></div>
+      <p id="task-empty" class="empty" hidden>暂无任务，点击右上角「新增任务」开始吧。</p>
+    </section>
+
+    <!-- 复习计划 -->
+    <section id="page-review" class="page">
+      <div class="page-head">
+        <h1>复习计划</h1>
+        <button class="btn primary" id="btn-add-plan" type="button">+ 新增复习计划</button>
+      </div>
+      <div id="plan-list" class="list"></div>
+      <p id="plan-empty" class="empty" hidden>还没有复习计划，点击右上角「新增复习计划」创建一个吧。</p>
+    </section>
+
+    <!-- 考试管理 -->
+    <section id="page-exams" class="page">
+      <div class="page-head">
+        <h1>考试管理</h1>
+        <button class="btn primary" id="btn-add-exam" type="button">+ 新增考试</button>
+      </div>
+      <div id="exam-list" class="list"></div>
+      <p id="exam-empty" class="empty" hidden>还没有考试安排，点击右上角「新增考试」添加一门吧。</p>
+    </section>
+
+    <!-- AI 学习计划 -->
+    <section id="page-aiplan" class="page">
+      <div class="page-head">
+        <h1>AI 学习计划</h1>
+        <button class="btn primary" id="btn-generate-plan" type="button">生成学习计划</button>
+      </div>
+      <p class="aiplan-hint">根据课程任务和复习计划，自动生成包含「优先级要点」和「按天安排」的学习计划。</p>
+      <div id="aiplan-result" class="card"></div>
+    </section>
+  </main>
+
+  <!-- 任务弹窗 -->
+  <div class="modal-mask" id="task-modal" hidden>
+    <div class="modal">
+      <h2 id="task-modal-title">新增任务</h2>
+      <form id="task-form" novalidate>
+        <label>任务名称 <span class="req">*</span><input name="name" type="text" placeholder="例如：完成高数作业"></label>
+        <label>所属课程 <span class="req">*</span><input name="course" type="text" placeholder="例如：高等数学"></label>
+        <label>截止日期 <span class="req">*</span><input name="dueDate" type="date"></label>
+        <label>优先级
+          <select name="priority">
+            <option value="high">高</option>
+            <option value="medium" selected>中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+        <label>备注<textarea name="notes" rows="3" placeholder="选填"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 复习计划弹窗 -->
+  <div class="modal-mask" id="plan-modal" hidden>
+    <div class="modal">
+      <h2 id="plan-modal-title">新增复习计划</h2>
+      <form id="plan-form" novalidate>
+        <label>复习科目 <span class="req">*</span><input name="subject" type="text" placeholder="例如：高等数学"></label>
+        <label>学习目标 <span class="req">*</span><textarea name="goal" rows="2" placeholder="例如：期末达到 90 分"></textarea></label>
+        <label>开始日期 <span class="req">*</span><input name="startDate" type="date"></label>
+        <label>结束日期 <span class="req">*</span><input name="endDate" type="date"></label>
+        <label>每天可用时间（小时） <span class="req">*</span><input name="dailyHours" type="number" min="0.5" step="0.5" placeholder="例如：2"></label>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 每日复习内容弹窗 -->
+  <div class="modal-mask" id="item-modal" hidden>
+    <div class="modal">
+      <h2 id="item-modal-title">添加复习内容</h2>
+      <form id="item-form" novalidate>
+        <input name="planId" type="hidden">
+        <label>日期 <span class="req">*</span><input name="date" type="date"></label>
+        <label>复习内容 <span class="req">*</span><textarea name="content" rows="3" placeholder="例如：复习第三章导数"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 考试弹窗 -->
+  <div class="modal-mask" id="exam-modal" hidden>
+    <div class="modal">
+      <h2 id="exam-modal-title">新增考试</h2>
+      <form id="exam-form" novalidate>
+        <label>课程 <span class="req">*</span><input name="course" type="text" placeholder="例如：高等数学"></label>
+        <label>考试时间 <span class="req">*</span><input name="examTime" type="datetime-local"></label>
+        <label>地点<input name="location" type="text" placeholder="例如：教学楼 201"></label>
+        <label>考试范围<textarea name="scope" rows="2" placeholder="例如：第1-5章"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/exams.js"></script>
+  <script src="js/aiplan.js"></script>
+  <script src="js/overview.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

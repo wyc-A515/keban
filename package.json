@@ -1,0 +1,14 @@
+{
+  "name": "keban",
+  "version": "0.1.0",
+  "description": "课伴 · 面向大学生的课程学习助手（生成式人工智能课程大作业）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "private": true,
+  "license": "UNLICENSED"
+}
